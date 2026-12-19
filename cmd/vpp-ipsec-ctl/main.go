@@ -191,6 +191,10 @@ func parseCryptoAlg(s string) (ipsec_types.IpsecCryptoAlg, error) {
 		return ipsec_types.IPSEC_API_CRYPTO_ALG_AES_GCM_192, nil
 	case "aes-gcm-256":
 		return ipsec_types.IPSEC_API_CRYPTO_ALG_AES_GCM_256, nil
+	case "sm4-cbc-128", "sm4-cbc":
+		return ipsec_types.IPSEC_API_CRYPTO_ALG_SM4_CBC_128, nil
+	case "sm4-gcm-128", "sm4-gcm":
+		return ipsec_types.IPSEC_API_CRYPTO_ALG_SM4_GCM_128, nil
 	default:
 		return 0, fmt.Errorf("unsupported crypto_alg: %s", s)
 	}
@@ -208,6 +212,10 @@ func parseIntegAlg(s string) (ipsec_types.IpsecIntegAlg, error) {
 		return ipsec_types.IPSEC_API_INTEG_ALG_SHA_384_192, nil
 	case "sha-512-256":
 		return ipsec_types.IPSEC_API_INTEG_ALG_SHA_512_256, nil
+	case "sm3-96":
+		return ipsec_types.IPSEC_API_INTEG_ALG_SM3_96, nil
+	case "sm3-128", "sm3":
+		return ipsec_types.IPSEC_API_INTEG_ALG_SM3_128, nil
 	default:
 		return 0, fmt.Errorf("unsupported integ_alg: %s", s)
 	}
@@ -786,6 +794,20 @@ func cmdScaleApply(tunnels int, role, algo, wanIf, peerMac string, asyncCrypto b
 		algo = "aes-cbc-128"
 		cryptoKey = "11121314212223243132333441424344"
 		integAlg = "sha-256-128"
+		integKey = "a1a2a3a4b1b2b3b4c1c2c3c4d1d2d3d4e1e2e3e4f1f2f3f40102030411121314"
+	case "sm4-gcm-128", "sm4-gcm":
+		algo = "sm4-gcm-128"
+		cryptoKey = "11121314212223243132333441424344"
+		salt = 0xdeadbeef
+	case "sm4-cbc-128-sm3", "sm4-cbc-sm3":
+		algo = "sm4-cbc-128"
+		cryptoKey = "11121314212223243132333441424344"
+		integAlg = "sm3-128"
+		integKey = "a1a2a3a4b1b2b3b4c1c2c3c4d1d2d3d4e1e2e3e4f1f2f3f40102030411121314"
+	case "sm4-cbc-128-sm3-96":
+		algo = "sm4-cbc-128"
+		cryptoKey = "11121314212223243132333441424344"
+		integAlg = "sm3-96"
 		integKey = "a1a2a3a4b1b2b3b4c1c2c3c4d1d2d3d4e1e2e3e4f1f2f3f40102030411121314"
 	default:
 		return fmt.Errorf("unsupported scale algo: %s", algo)
